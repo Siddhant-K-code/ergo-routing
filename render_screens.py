@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import re
 from pathlib import Path
 
@@ -55,6 +56,9 @@ SCREENS_SPEC = [
     ("probe", "routing-probe.txt", None, "routing_probe.py: share of each probe's tokens routed to eight experts"),
 ]
 
+# Screens whose long lines wrap. Tables (probe, monitor) keep their columns.
+WRAP = {"selftest", "bench"}
+
 
 def colour(line: str) -> str:
     e = html.escape(line)
@@ -71,24 +75,36 @@ def colour(line: str) -> str:
     return e
 
 
+# Tokens come from styles/theme.json, shared with selfhost_charts.py.
+THEME = json.loads((HERE / "styles" / "theme.json").read_text())
 PAGE = """<!doctype html><meta charset="utf-8"><style>
 @font-face {{ font-family: Mono; src: url("{mono}"); }}
 @font-face {{ font-family: Mono; font-weight: bold; src: url("{mono_bold}"); }}
 @font-face {{ font-family: UI; font-weight: 600; src: url("{ui}"); }}
-html, body {{ margin: 0; background: #E2E8F0; }}
-.wrap {{ display: inline-block; padding: 36px; }}
-.win {{ background: #0F172A; border-radius: 12px; box-shadow: 0 18px 40px rgba(15,23,42,.35); overflow: hidden;
-        min-width: 760px; }}
-.bar {{ background: #1E293B; padding: 11px 16px; display: flex; align-items: center; gap: 8px; }}
-.dot {{ width: 12px; height: 12px; border-radius: 50%; }}
-.t {{ font: 600 14px UI, sans-serif; color: #94A3B8; margin-left: 14px; }}
-pre {{ margin: 0; padding: 18px 22px 22px; font: 14.5px/1.55 Mono, monospace; color: #E2E8F0; white-space: pre; }}
-.p {{ color: #5EEAD4; font-weight: bold; }} .d {{ color: #94A3B8; }}
-.ok {{ color: #4ADE80; font-weight: bold; }} .bad {{ color: #F87171; font-weight: bold; }}
-.hl {{ color: #FDE68A; font-weight: bold; }} .dim {{ color: #64748B; }}
-</style><div class="wrap"><div class="win"><div class="bar">
-<span class="dot" style="background:#F87171"></span><span class="dot" style="background:#FBBF24"></span>
-<span class="dot" style="background:#4ADE80"></span><span class="t">{title}</span></div><pre>{body}</pre></div></div>"""
+:root {{ {tokens} }}
+html, body {{ margin: 0; background: var(--paper); }}
+.wrap {{ display: inline-block; padding: 34px 36px 22px; }}
+.win {{ background: var(--term_bg); border-radius: 10px; overflow: hidden; min-width: 760px;
+        box-shadow: 0 1px 0 rgba(27,26,23,.08), 0 16px 36px rgba(60,50,35,.22); }}
+.bar {{ background: var(--term_bar); padding: 11px 16px; display: flex; align-items: center; gap: 8px;
+        border-bottom: 1px solid var(--term_line); }}
+.dot {{ width: 12px; height: 12px; border-radius: 50%; background: var(--ink2); }}
+.t {{ font: 600 14px UI, sans-serif; color: var(--stone); margin-left: 14px; }}
+pre {{ margin: 0; padding: 18px 22px 22px; font: 14.5px/1.55 Mono, monospace; color: var(--term_text);
+       white-space: pre; }}
+.p, .ok {{ color: var(--term_accent); font-weight: bold; }} .d {{ color: var(--muted); }}
+.bad {{ color: var(--term_warn); font-weight: bold; }} .dim {{ color: var(--term_dim); }}
+/* A halo instead of padding, so highlighted cells keep the monospace column grid. */
+.hl {{ color: var(--term_bg); background: var(--term_accent); font-weight: bold; border-radius: 2px;
+       box-shadow: 0 0 0 2px var(--term_accent); }}
+/* Long log lines wrap like a terminal does, so the capture stays readable in a 72rem column. */
+.wrapped {{ max-width: 1100px; }} .wrapped pre {{ white-space: pre-wrap; overflow-wrap: anywhere; }}
+.foot {{ display: flex; justify-content: space-between; font: 600 14px UI, sans-serif; color: var(--muted);
+         margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--rule); }}
+.foot b {{ color: var(--ink); }}
+</style><div class="wrap"><div class="win {cls}"><div class="bar">
+<span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">{title}</span></div>
+<pre>{body}</pre></div><div class="foot"><b>{credit}</b><span>Captured on 1x AMD Instinct MI350X, 2 Dec 2026</span></div></div>"""
 
 
 def main(argv=None) -> int:
@@ -104,9 +120,11 @@ def main(argv=None) -> int:
         page = browser.new_page(device_scale_factor=2)
         for name, src, keep, title in SCREENS_SPEC:
             body = "\n".join(colour(l) for l in lines_of(src, keep))
-            doc = PAGE.format(mono=(fonts / "DejaVuSansMono.ttf").as_uri(),
-                              mono_bold=(fonts / "DejaVuSansMono-Bold.ttf").as_uri(),
-                              ui=(fonts / "SourceSans3-Semibold.ttf").as_uri(), title=html.escape(title), body=body)
+            doc = PAGE.format(mono=(fonts / THEME["fonts"]["Mono"]).as_uri(),
+                              mono_bold=(fonts / THEME["fonts"]["Mono-Bold"]).as_uri(),
+                              ui=(fonts / THEME["fonts"]["Body-Semibold"]).as_uri(), title=html.escape(title), body=body,
+                              tokens=" ".join(f"--{k}: {v};" for k, v in THEME["colors"].items()),
+                              credit=html.escape(THEME["credit"]), cls="wrapped" if name in WRAP else "")
             tmp = SCREENS / f".{name}.html"
             tmp.write_text(doc)
             page.goto(tmp.as_uri())

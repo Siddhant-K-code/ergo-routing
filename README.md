@@ -35,6 +35,8 @@ Raw numbers: `results/routing/probe.json` (per-token expert choices included), `
 | `routing_probe.py` | Holds the content fixed and changes the form: the same maths in four notations, the same Hindi in two scripts beside Marathi and Nepali, the same code in four languages, JSON tool calls beside JSON config. |
 | `selfhost_charts.py` | Draws `results/charts/`. |
 | `render_screens.py` | Renders `results/selfhost-1x/captures/` to the PNGs in `results/screens/`. The GPU serial is redacted. |
+| `styles/theme.json` | Colours, fonts and sizes shared by both renderers. Neither script holds a colour of its own. |
+| `verify_visuals.py` | Checks the rendered PNGs: width, a paper-coloured edge (nothing clipped), no colour outside the teal ramp, and no IP, password or GPU serial in the screen text. Writes `build/contact-sheet.png`. |
 | `00_preflight.sh`, `01_download.sh` | GPU, disk and matmul checks; checkpoint download. |
 
 ## Run it
@@ -55,7 +57,15 @@ python3 routing_map.py --layers 16 --tokens 2048 --out results/routing/routing.j
 python3 routing_probe.py --layers 16 --out results/routing/probe.json
 ```
 
-Charts: `uv run --with matplotlib --with numpy python selfhost_charts.py`.
+Charts and screens:
+
+```bash
+uv run --with matplotlib --with numpy python selfhost_charts.py --fonts fonts/
+uv run --with playwright python render_screens.py --fonts fonts/   # needs `playwright install chromium` once
+uv run --with pillow python verify_visuals.py
+```
+
+`fonts/` holds [Source Sans 3](https://github.com/adobe-fonts/source-sans) (SIL Open Font License) and [DejaVu Sans Mono](https://dejavu-fonts.github.io/) (Bitstream Vera license). Download them into `fonts/`; they are not committed. `render_screens.py` needs them. `selfhost_charts.py` falls back to system fonts without `--fonts`.
 
 Wikipedia text for the domain map and the Marathi and Nepali probes is fetched at run time and not committed.
 

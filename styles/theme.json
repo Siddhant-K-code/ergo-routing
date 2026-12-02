@@ -1,0 +1,37 @@
+{
+  "colors": {
+    "paper": "#F3F0E8",
+    "ink": "#1B1A17",
+    "ink2": "#4A463F",
+    "muted": "#8A847A",
+    "grid": "#DED8CC",
+    "rule": "#C9C1B3",
+    "control": "#CFC8BB",
+    "stone": "#ADA598",
+    "track": "#E8E3D8",
+    "teal": "#0F766E",
+    "teal_dark": "#0B4F4A",
+    "teal_mid": "#3E9A90",
+    "teal_light": "#9FD3CB",
+    "teal_wash": "#D5E9E4",
+    "term_bg": "#1C1B18",
+    "term_bar": "#2A2824",
+    "term_text": "#E7E2D8",
+    "term_accent": "#5EEAD4",
+    "term_warn": "#F2A48A",
+    "term_line": "#34312C",
+    "term_dim": "#6F695F"
+  },
+  "fonts": {
+    "Body": "SourceSans3-Regular.ttf",
+    "Body-Semibold": "SourceSans3-Semibold.ttf",
+    "Body-Bold": "SourceSans3-Bold.ttf",
+    "Mono": "DejaVuSansMono.ttf",
+    "Mono-Bold": "DejaVuSansMono-Bold.ttf"
+  },
+  "chart_width_in": 9.0,
+  "chart_dpi": 220,
+  "title_pt": 19,
+  "subtitle_pt": 11.5,
+  "credit": "siddhantkhare.com"
+}
