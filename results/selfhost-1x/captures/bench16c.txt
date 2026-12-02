@@ -1,0 +1,25 @@
+W1202 13:49:25.195000 1763 torch/_inductor/heuristics/template/triton.py:197] ROCm origami GEMM selection is not supported on ROCm 10.0+ (detected 10.2); origami disabled.
+  loaded model-00001-of-00065.safetensors     13.3 GB       3s
+  loaded model-00002-of-00065.safetensors     48.4 GB      10s
+  loaded model-00005-of-00065.safetensors     87.1 GB      18s
+  loaded model-00003-of-00065.safetensors     87.1 GB      18s
+  loaded model-00008-of-00065.safetensors     87.1 GB      19s
+  loaded model-00006-of-00065.safetensors     87.1 GB      19s
+  loaded model-00007-of-00065.safetensors     87.3 GB      20s
+  loaded model-00009-of-00065.safetensors     87.3 GB      20s
+  loaded model-00004-of-00065.safetensors     87.3 GB      20s
+  loaded model-00010-of-00065.safetensors    126.1 GB      29s
+  loaded model-00014-of-00065.safetensors    155.0 GB      36s
+  loaded model-00011-of-00065.safetensors    155.4 GB      36s
+  loaded model-00013-of-00065.safetensors    155.4 GB      37s
+  loaded model-00012-of-00065.safetensors    155.4 GB      37s
+  loaded model-00017-of-00065.safetensors    160.0 GB      39s
+  loaded model-00015-of-00065.safetensors    160.0 GB      39s
+  loaded model-00016-of-00065.safetensors    160.0 GB      40s
+loaded 16 layers on ['cuda:0'] in 40s
+/usr/local/lib/python3.12/dist-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+ttft {'prompt_tokens': 8192, 'prefill_s': 8.006, 'prefill_tok_s': 1023.2}
+decode {'batch': 1, 'prompt_tokens': 512, 'new_tokens': 256, 'prefill_s': 0.42, 'decode_s': 7.734, 'per_seq_tok_s': 32.972, 'total_tok_s': 32.972}
+decode {'batch': 32, 'prompt_tokens': 512, 'new_tokens': 256, 'prefill_s': 1.241, 'decode_s': 37.743, 'per_seq_tok_s': 6.756, 'total_tok_s': 216.197}
+wrote results/bench-1x-L16-compile.json

@@ -1,0 +1,21 @@
+$ amd-smi static --asic --vram --gpu 0
+GPU: 0
+    ASIC:
+        MARKET_NAME: AMD Instinct MI350X VF
+        VENDOR_ID: 0x1002
+        VENDOR_NAME: Advanced Micro Devices Inc. [AMD/ATI]
+        SUBVENDOR_ID: 0x1002
+        DEVICE_ID: 0x75b0
+        SUBSYSTEM_ID: 0x75a0
+        REV_ID: 0x00
+        ASIC_SERIAL: [redacted]
+        OAM_ID: 2
+        NUM_COMPUTE_UNITS: 256
+        TARGET_GRAPHICS_VERSION: gfx950
+    VRAM:
+        TYPE: HBM3E
+        VENDOR: UNKNOWN
+        SIZE: 294592 MB
+        BIT_WIDTH: 8192
+        MAX_BANDWIDTH: 8192 GB/s
+

@@ -1,0 +1,771 @@
+{
+ "domains": [
+  "english",
+  "hindi",
+  "japanese",
+  "chinese",
+  "python",
+  "maths",
+  "json"
+ ],
+ "tokens_per_domain": [
+  2048.0,
+  2048.0,
+  2048.0,
+  2048.0,
+  2048.0,
+  2048.0,
+  2048.0
+ ],
+ "top_k": 8,
+ "num_experts": 256,
+ "layers": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15
+ ],
+ "specialisation_js": [
+  0.3268022973980247,
+  0.2778699214660351,
+  0.27018429285250767,
+  0.3089802055578802,
+  0.3305396400341574,
+  0.3585958548828595,
+  0.3504200987273647,
+  0.36351860937426733,
+  0.42497651166309114,
+  0.4252861777270861,
+  0.42179245494449863,
+  0.3962293790142585,
+  0.40112987285012464,
+  0.42114584469091976,
+  0.4553569529006813
+ ],
+ "top_n": 32,
+ "top_overlap": [
+  [
+   1.0,
+   0.38333333333333336,
+   0.4479166666666667,
+   0.4895833333333333,
+   0.08125,
+   0.14375,
+   0.0625
+  ],
+  [
+   0.38333333333333336,
+   1.0,
+   0.5583333333333333,
+   0.46875,
+   0.08333333333333333,
+   0.17083333333333334,
+   0.0625
+  ],
+  [
+   0.4479166666666667,
+   0.5583333333333333,
+   1.0,
+   0.64375,
+   0.1125,
+   0.17291666666666666,
+   0.06041666666666667
+  ],
+  [
+   0.4895833333333333,
+   0.46875,
+   0.64375,
+   1.0,
+   0.0875,
+   0.15833333333333333,
+   0.07083333333333333
+  ],
+  [
+   0.08125,
+   0.08333333333333333,
+   0.1125,
+   0.0875,
+   1.0,
+   0.28125,
+   0.20208333333333334
+  ],
+  [
+   0.14375,
+   0.17083333333333334,
+   0.17291666666666666,
+   0.15833333333333333,
+   0.28125,
+   1.0,
+   0.1875
+  ],
+  [
+   0.0625,
+   0.0625,
+   0.06041666666666667,
+   0.07083333333333333,
+   0.20208333333333334,
+   0.1875,
+   1.0
+  ]
+ ],
+ "best_specialist_per_domain": {
+  "maths": {
+   "layer": 11,
+   "expert": 179,
+   "domain": "maths",
+   "rate": 0.87451171875,
+   "preference": 0.9905973451327433,
+   "max_other_rate": 0.0048828125,
+   "rates": {
+    "english": 0.00048828125,
+    "hindi": 0.0,
+    "japanese": 0.00146484375,
+    "chinese": 0.0,
+    "python": 0.00146484375,
+    "maths": 0.87451171875,
+    "json": 0.0048828125
+   }
+  },
+  "python": {
+   "layer": 6,
+   "expert": 121,
+   "domain": "python",
+   "rate": 0.896484375,
+   "preference": 0.9184592296148074,
+   "max_other_rate": 0.037109375,
+   "rates": {
+    "english": 0.00537109375,
+    "hindi": 0.001953125,
+    "japanese": 0.00048828125,
+    "chinese": 0.0068359375,
+    "python": 0.896484375,
+    "maths": 0.02783203125,
+    "json": 0.037109375
+   }
+  },
+  "hindi": {
+   "layer": 8,
+   "expert": 56,
+   "domain": "hindi",
+   "rate": 0.681640625,
+   "preference": 0.9601100412654745,
+   "max_other_rate": 0.00927734375,
+   "rates": {
+    "english": 0.00927734375,
+    "hindi": 0.681640625,
+    "japanese": 0.00927734375,
+    "chinese": 0.00732421875,
+    "python": 0.00244140625,
+    "maths": 0.0,
+    "json": 0.0
+   }
+  },
+  "json": {
+   "layer": 14,
+   "expert": 196,
+   "domain": "json",
+   "rate": 0.60205078125,
+   "preference": 0.9678178963893249,
+   "max_other_rate": 0.0146484375,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.00244140625,
+    "chinese": 0.0,
+    "python": 0.0029296875,
+    "maths": 0.0146484375,
+    "json": 0.60205078125
+   }
+  },
+  "chinese": {
+   "layer": 9,
+   "expert": 54,
+   "domain": "chinese",
+   "rate": 0.376953125,
+   "preference": 0.9223416965352449,
+   "max_other_rate": 0.0205078125,
+   "rates": {
+    "english": 0.0048828125,
+    "hindi": 0.00439453125,
+    "japanese": 0.0205078125,
+    "chinese": 0.376953125,
+    "python": 0.001953125,
+    "maths": 0.0,
+    "json": 0.0
+   }
+  },
+  "japanese": {
+   "layer": 8,
+   "expert": 35,
+   "domain": "japanese",
+   "rate": 0.3203125,
+   "preference": 0.923943661971831,
+   "max_other_rate": 0.00830078125,
+   "rates": {
+    "english": 0.00634765625,
+    "hindi": 0.0009765625,
+    "japanese": 0.3203125,
+    "chinese": 0.00732421875,
+    "python": 0.00830078125,
+    "maths": 0.00048828125,
+    "json": 0.0029296875
+   }
+  }
+ },
+ "specialists_top20": [
+  {
+   "layer": 14,
+   "expert": 187,
+   "domain": "python",
+   "rate": 0.22607421875,
+   "preference": 1.0,
+   "max_other_rate": 0.0,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.0,
+    "python": 0.22607421875,
+    "maths": 0.0,
+    "json": 0.0
+   }
+  },
+  {
+   "layer": 7,
+   "expert": 218,
+   "domain": "maths",
+   "rate": 0.85986328125,
+   "preference": 0.9909960607765897,
+   "max_other_rate": 0.00341796875,
+   "rates": {
+    "english": 0.00146484375,
+    "hindi": 0.0,
+    "japanese": 0.00341796875,
+    "chinese": 0.0,
+    "python": 0.00244140625,
+    "maths": 0.85986328125,
+    "json": 0.00048828125
+   }
+  },
+  {
+   "layer": 11,
+   "expert": 179,
+   "domain": "maths",
+   "rate": 0.87451171875,
+   "preference": 0.9905973451327433,
+   "max_other_rate": 0.0048828125,
+   "rates": {
+    "english": 0.00048828125,
+    "hindi": 0.0,
+    "japanese": 0.00146484375,
+    "chinese": 0.0,
+    "python": 0.00146484375,
+    "maths": 0.87451171875,
+    "json": 0.0048828125
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 71,
+   "domain": "python",
+   "rate": 0.626953125,
+   "preference": 0.9861751152073732,
+   "max_other_rate": 0.00732421875,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.0,
+    "python": 0.626953125,
+    "maths": 0.00732421875,
+    "json": 0.00146484375
+   }
+  },
+  {
+   "layer": 7,
+   "expert": 205,
+   "domain": "python",
+   "rate": 0.29736328125,
+   "preference": 0.9790996784565916,
+   "max_other_rate": 0.0048828125,
+   "rates": {
+    "english": 0.00048828125,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.0,
+    "python": 0.29736328125,
+    "maths": 0.0009765625,
+    "json": 0.0048828125
+   }
+  },
+  {
+   "layer": 9,
+   "expert": 99,
+   "domain": "json",
+   "rate": 0.22705078125,
+   "preference": 0.9748427672955975,
+   "max_other_rate": 0.00390625,
+   "rates": {
+    "english": 0.00146484375,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.00048828125,
+    "python": 0.00390625,
+    "maths": 0.0,
+    "json": 0.22705078125
+   }
+  },
+  {
+   "layer": 7,
+   "expert": 208,
+   "domain": "json",
+   "rate": 0.13037109375,
+   "preference": 0.9709090909090909,
+   "max_other_rate": 0.001953125,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.00048828125,
+    "japanese": 0.0,
+    "chinese": 0.0009765625,
+    "python": 0.001953125,
+    "maths": 0.00048828125,
+    "json": 0.13037109375
+   }
+  },
+  {
+   "layer": 11,
+   "expert": 4,
+   "domain": "json",
+   "rate": 0.23388671875,
+   "preference": 0.9696356275303644,
+   "max_other_rate": 0.0029296875,
+   "rates": {
+    "english": 0.0029296875,
+    "hindi": 0.00048828125,
+    "japanese": 0.0,
+    "chinese": 0.00146484375,
+    "python": 0.00244140625,
+    "maths": 0.0,
+    "json": 0.23388671875
+   }
+  },
+  {
+   "layer": 14,
+   "expert": 196,
+   "domain": "json",
+   "rate": 0.60205078125,
+   "preference": 0.9678178963893249,
+   "max_other_rate": 0.0146484375,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.00244140625,
+    "chinese": 0.0,
+    "python": 0.0029296875,
+    "maths": 0.0146484375,
+    "json": 0.60205078125
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 175,
+   "domain": "json",
+   "rate": 0.4013671875,
+   "preference": 0.9625292740046838,
+   "max_other_rate": 0.0048828125,
+   "rates": {
+    "english": 0.00341796875,
+    "hindi": 0.00048828125,
+    "japanese": 0.00048828125,
+    "chinese": 0.00146484375,
+    "python": 0.0048828125,
+    "maths": 0.0048828125,
+    "json": 0.4013671875
+   }
+  },
+  {
+   "layer": 11,
+   "expert": 241,
+   "domain": "maths",
+   "rate": 0.46142578125,
+   "preference": 0.9613428280773143,
+   "max_other_rate": 0.01513671875,
+   "rates": {
+    "english": 0.00048828125,
+    "hindi": 0.0009765625,
+    "japanese": 0.00048828125,
+    "chinese": 0.0,
+    "python": 0.01513671875,
+    "maths": 0.46142578125,
+    "json": 0.00146484375
+   }
+  },
+  {
+   "layer": 8,
+   "expert": 56,
+   "domain": "hindi",
+   "rate": 0.681640625,
+   "preference": 0.9601100412654745,
+   "max_other_rate": 0.00927734375,
+   "rates": {
+    "english": 0.00927734375,
+    "hindi": 0.681640625,
+    "japanese": 0.00927734375,
+    "chinese": 0.00732421875,
+    "python": 0.00244140625,
+    "maths": 0.0,
+    "json": 0.0
+   }
+  },
+  {
+   "layer": 14,
+   "expert": 145,
+   "domain": "maths",
+   "rate": 0.33642578125,
+   "preference": 0.9596100278551533,
+   "max_other_rate": 0.0126953125,
+   "rates": {
+    "english": 0.0009765625,
+    "hindi": 0.0,
+    "japanese": 0.00048828125,
+    "chinese": 0.0,
+    "python": 0.0126953125,
+    "maths": 0.33642578125,
+    "json": 0.0
+   }
+  },
+  {
+   "layer": 4,
+   "expert": 197,
+   "domain": "maths",
+   "rate": 0.826171875,
+   "preference": 0.9591836734693877,
+   "max_other_rate": 0.03076171875,
+   "rates": {
+    "english": 0.00048828125,
+    "hindi": 0.0,
+    "japanese": 0.001953125,
+    "chinese": 0.0,
+    "python": 0.03076171875,
+    "maths": 0.826171875,
+    "json": 0.001953125
+   }
+  },
+  {
+   "layer": 7,
+   "expert": 69,
+   "domain": "json",
+   "rate": 0.1748046875,
+   "preference": 0.9572192513368984,
+   "max_other_rate": 0.0048828125,
+   "rates": {
+    "english": 0.00048828125,
+    "hindi": 0.0009765625,
+    "japanese": 0.0,
+    "chinese": 0.00048828125,
+    "python": 0.0048828125,
+    "maths": 0.0009765625,
+    "json": 0.1748046875
+   }
+  },
+  {
+   "layer": 14,
+   "expert": 117,
+   "domain": "json",
+   "rate": 0.1474609375,
+   "preference": 0.9556962025316456,
+   "max_other_rate": 0.0029296875,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0009765625,
+    "japanese": 0.00146484375,
+    "chinese": 0.0009765625,
+    "python": 0.00048828125,
+    "maths": 0.0029296875,
+    "json": 0.1474609375
+   }
+  },
+  {
+   "layer": 15,
+   "expert": 85,
+   "domain": "python",
+   "rate": 0.14404296875,
+   "preference": 0.9516129032258065,
+   "max_other_rate": 0.0068359375,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.0,
+    "python": 0.14404296875,
+    "maths": 0.00048828125,
+    "json": 0.0068359375
+   }
+  },
+  {
+   "layer": 10,
+   "expert": 59,
+   "domain": "json",
+   "rate": 0.30859375,
+   "preference": 0.9446935724962631,
+   "max_other_rate": 0.01025390625,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.0009765625,
+    "chinese": 0.001953125,
+    "python": 0.01025390625,
+    "maths": 0.0048828125,
+    "json": 0.30859375
+   }
+  },
+  {
+   "layer": 15,
+   "expert": 211,
+   "domain": "maths",
+   "rate": 0.8486328125,
+   "preference": 0.9440521455730582,
+   "max_other_rate": 0.04052734375,
+   "rates": {
+    "english": 0.0,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.0,
+    "python": 0.04052734375,
+    "maths": 0.8486328125,
+    "json": 0.009765625
+   }
+  },
+  {
+   "layer": 14,
+   "expert": 17,
+   "domain": "json",
+   "rate": 0.4072265625,
+   "preference": 0.9391891891891891,
+   "max_other_rate": 0.02490234375,
+   "rates": {
+    "english": 0.0009765625,
+    "hindi": 0.0,
+    "japanese": 0.0,
+    "chinese": 0.00048828125,
+    "python": 0.02490234375,
+    "maths": 0.0,
+    "json": 0.4072265625
+   }
+  }
+ ],
+ "tokenizer": {
+  "english": {
+   "chars": 301,
+   "tokens": 66
+  },
+  "hindi": {
+   "chars": 319,
+   "tokens": 101
+  },
+  "japanese": {
+   "chars": 117,
+   "tokens": 78
+  },
+  "chinese": {
+   "chars": 90,
+   "tokens": 65
+  },
+  "english_corpus": {
+   "chars": 82689,
+   "tokens": 18493
+  },
+  "hindi_corpus": {
+   "chars": 7935,
+   "tokens": 2467
+  },
+  "japanese_corpus": {
+   "chars": 21115,
+   "tokens": 13265
+  },
+  "chinese_corpus": {
+   "chars": 20275,
+   "tokens": 14097
+  },
+  "python_corpus": {
+   "chars": 40200,
+   "tokens": 12195
+  },
+  "maths_corpus": {
+   "chars": 31103,
+   "tokens": 13984
+  },
+  "json_corpus": {
+   "chars": 39877,
+   "tokens": 13789
+  }
+ },
+ "experts_used": {
+  "english": [
+   253,
+   256,
+   254,
+   252,
+   252,
+   251,
+   247,
+   245,
+   230,
+   233,
+   234,
+   236,
+   230,
+   235,
+   220
+  ],
+  "hindi": [
+   250,
+   252,
+   254,
+   251,
+   251,
+   247,
+   246,
+   239,
+   211,
+   216,
+   223,
+   234,
+   227,
+   216,
+   216
+  ],
+  "japanese": [
+   251,
+   252,
+   255,
+   253,
+   249,
+   244,
+   244,
+   241,
+   221,
+   232,
+   229,
+   229,
+   228,
+   233,
+   220
+  ],
+  "chinese": [
+   251,
+   254,
+   254,
+   248,
+   248,
+   245,
+   243,
+   243,
+   221,
+   224,
+   226,
+   229,
+   222,
+   220,
+   223
+  ],
+  "python": [
+   256,
+   255,
+   256,
+   255,
+   255,
+   255,
+   253,
+   251,
+   253,
+   248,
+   243,
+   247,
+   252,
+   250,
+   244
+  ],
+  "maths": [
+   247,
+   248,
+   249,
+   245,
+   246,
+   244,
+   239,
+   231,
+   232,
+   221,
+   211,
+   234,
+   232,
+   236,
+   224
+  ],
+  "json": [
+   230,
+   238,
+   235,
+   238,
+   227,
+   232,
+   238,
+   230,
+   221,
+   209,
+   220,
+   232,
+   228,
+   229,
+   226
+  ]
+ },
+ "probe_rates_pct": {
+  "L11/E179": {
+   "maths: LaTeX": 84.1,
+   "maths: Unicode": 84.2,
+   "maths: plain English": 78.2,
+   "maths: Python": 83.1,
+   "LaTeX without maths": 2.5,
+   "code: python": 4.9
+  },
+  "L8/E56": {
+   "Hindi, Devanagari": 62.4,
+   "Hindi, Latin letters": 67.7,
+   "Nepali, Devanagari": 74.6,
+   "Marathi, Devanagari": 7.2,
+   "English (same paragraph)": 1.5
+  },
+  "L14/E196": {
+   "JSON tool calls": 76.2,
+   "JSON config": 90.6,
+   "code: javascript": 0.0,
+   "code: python": 0.0
+  },
+  "L6/E121": {
+   "code: python": 25.4,
+   "code: javascript": 1.1,
+   "code: go": 1.8,
+   "code: rust": 6.0
+  }
+ },
+ "heatmap_layer": 15,
+ "decode_projection": {
+  "eager_batch1_ms_per_step_64": 208.7,
+  "compiled_batch1_ms_per_step_64": 124.9,
+  "eager_batch32_ms_per_step_64": 1352.6,
+  "compiled_batch32_ms_per_step_64": 601.4
+ }
+}

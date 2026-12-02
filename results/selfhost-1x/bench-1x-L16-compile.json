@@ -1,0 +1,40 @@
+{
+  "gpu": {
+    "device": "AMD Instinct MI350X VF",
+    "gcn_arch": "gfx950:sramecc+:xnack-",
+    "gpus": 1,
+    "memory_gib_each": 287.7,
+    "torch": "2.15.0+rocm10.2.0",
+    "hip": "7.17.26434"
+  },
+  "experts": "mxfp4",
+  "compile_dequant": true,
+  "ttft": [
+    {
+      "prompt_tokens": 8192,
+      "prefill_s": 8.006,
+      "prefill_tok_s": 1023.2
+    }
+  ],
+  "decode": [
+    {
+      "batch": 1,
+      "prompt_tokens": 512,
+      "new_tokens": 256,
+      "prefill_s": 0.42,
+      "decode_s": 7.734,
+      "per_seq_tok_s": 32.972,
+      "total_tok_s": 32.972
+    },
+    {
+      "batch": 32,
+      "prompt_tokens": 512,
+      "new_tokens": 256,
+      "prefill_s": 1.241,
+      "decode_s": 37.743,
+      "per_seq_tok_s": 6.756,
+      "total_tok_s": 216.197
+    }
+  ],
+  "usd_per_hour": null
+}

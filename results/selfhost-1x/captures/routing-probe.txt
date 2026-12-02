@@ -1,0 +1,19 @@
+$ python3 routing_probe.py --layers 16
+loaded 16 layers on ['cuda:0'] in 35s
+maths: LaTeX                239 tok  L11/E179=0.84  L7/E218=0.85  L4/E197=0.79  L6/E121=0.03  L8/E56=0.00  L14/E196=0.03  L8/E35=0.00  L9/E54=0.00
+maths: Unicode              190 tok  L11/E179=0.84  L7/E218=0.90  L4/E197=0.83  L6/E121=0.05  L8/E56=0.01  L14/E196=0.02  L8/E35=0.00  L9/E54=0.00
+maths: plain English        239 tok  L11/E179=0.78  L7/E218=0.44  L4/E197=0.31  L6/E121=0.01  L8/E56=0.00  L14/E196=0.00  L8/E35=0.00  L9/E54=0.00
+maths: Python               290 tok  L11/E179=0.83  L7/E218=0.39  L4/E197=0.32  L6/E121=0.18  L8/E56=0.00  L14/E196=0.01  L8/E35=0.00  L9/E54=0.00
+LaTeX without maths         199 tok  L11/E179=0.03  L7/E218=0.05  L4/E197=0.02  L6/E121=0.02  L8/E56=0.01  L14/E196=0.00  L8/E35=0.02  L9/E54=0.01
+Hindi, Devanagari           101 tok  L11/E179=0.00  L7/E218=0.00  L4/E197=0.00  L6/E121=0.00  L8/E56=0.62  L14/E196=0.00  L8/E35=0.00  L9/E54=0.01
+Hindi, Latin letters        124 tok  L11/E179=0.00  L7/E218=0.00  L4/E197=0.00  L6/E121=0.01  L8/E56=0.68  L14/E196=0.00  L8/E35=0.01  L9/E54=0.00
+English (same paragraph)     66 tok  L11/E179=0.00  L7/E218=0.00  L4/E197=0.00  L6/E121=0.00  L8/E56=0.02  L14/E196=0.00  L8/E35=0.00  L9/E54=0.02
+Marathi, Devanagari         512 tok  L11/E179=0.00  L7/E218=0.00  L4/E197=0.00  L6/E121=0.00  L8/E56=0.07  L14/E196=0.00  L8/E35=0.00  L9/E54=0.00
+Nepali, Devanagari          512 tok  L11/E179=0.00  L7/E218=0.00  L4/E197=0.00  L6/E121=0.00  L8/E56=0.75  L14/E196=0.00  L8/E35=0.00  L9/E54=0.00
+JSON tool calls             512 tok  L11/E179=0.01  L7/E218=0.00  L4/E197=0.00  L6/E121=0.02  L8/E56=0.00  L14/E196=0.76  L8/E35=0.01  L9/E54=0.00
+JSON config                 277 tok  L11/E179=0.00  L7/E218=0.00  L4/E197=0.00  L6/E121=0.01  L8/E56=0.00  L14/E196=0.91  L8/E35=0.02  L9/E54=0.00
+code: python                142 tok  L11/E179=0.05  L7/E218=0.00  L4/E197=0.06  L6/E121=0.25  L8/E56=0.00  L14/E196=0.00  L8/E35=0.01  L9/E54=0.00
+code: javascript            181 tok  L11/E179=0.02  L7/E218=0.01  L4/E197=0.06  L6/E121=0.01  L8/E56=0.00  L14/E196=0.00  L8/E35=0.01  L9/E54=0.00
+code: go                    165 tok  L11/E179=0.04  L7/E218=0.00  L4/E197=0.13  L6/E121=0.02  L8/E56=0.00  L14/E196=0.00  L8/E35=0.01  L9/E54=0.00
+code: rust                  199 tok  L11/E179=0.03  L7/E218=0.01  L4/E197=0.06  L6/E121=0.06  L8/E56=0.03  L14/E196=0.00  L8/E35=0.02  L9/E54=0.00
+wrote results/routing/probe.json

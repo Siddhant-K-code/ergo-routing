@@ -1,0 +1,13 @@
+$ ./00_preflight.sh
+== host
+FAIL  free disk on /data: 626 GB (need 700)
+PASS  system RAM: 196 GB (want 64+)
+== torch
+PASS  torch 2.15.0+rocm10.2.0 hip=7.17.26434 available=True
+      gpu0 AMD Instinct MI350X VF gfx950:sramecc+:xnack- 288 GiB
+PASS  all GPUs gfx950 (MI350X/MI355X)
+FAIL  total VRAM 309 GB (MXFP4 weights are ~626 GB; need ~700 GB with KV cache)
+PASS  bf16 matmul 1138 TFLOP/s on gpu0
+PASS  torch.mm(out_dtype=float32) works (no fallback needed)
+PASS  transformers 5.26.0.dev0 has Ergo
+preflight FAILED: fix the FAIL lines before downloading

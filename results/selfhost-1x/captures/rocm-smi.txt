@@ -1,0 +1,16 @@
+$ rocm-smi --showuse --showmemuse --showpower
+WARNING: AMD GPU device(s) is/are in a low-power state. Check power control/runtime_status
+============================ ROCm System Management Interface ============================
+=================================== Power Consumption ====================================
+GPU[0]		: Current Socket Graphics Package Power (W): 657.0
+==========================================================================================
+=================================== % time GPU is busy ===================================
+GPU[0]		: GPU use (%): 100
+==========================================================================================
+=================================== Current Memory Use ===================================
+GPU[0]		: GPU Memory Allocated (VRAM%): 61
+GPU[0]		: GPU Memory Read/Write Activity (%): 16
+GPU[0]		: Memory Activity: N/A
+GPU[0]		: Not supported on the given system
+==========================================================================================
+================================== End of ROCm SMI Log ===================================

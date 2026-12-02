@@ -1,0 +1,11 @@
+# torch comes from the ROCm image (rocm/pytorch, ROCm 7+ for gfx950). Do not install a CUDA or CPU torch over it.
+transformers @ git+https://github.com/huggingface/transformers@626e62ef889c9b77c4d1425e076b17ee098ae925
+accelerate==1.16.0
+safetensors==0.8.0
+huggingface_hub[hf_xet]==2.5.0
+tokenizers==0.23.3
+sentencepiece==0.2.3
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0
+pytest==9.2.0

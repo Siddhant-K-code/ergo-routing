@@ -1,0 +1,12 @@
+$ python3 ergo_rocm.py selftest --layers 2
+  loaded model-00001-of-00065.safetensors     13.2 GB       4s
+  loaded model-00002-of-00065.safetensors     19.1 GB       5s
+  loaded model-00003-of-00065.safetensors     24.0 GB       7s
+loaded 2 layers on ['cuda:0'] in 7s
+dequant expert 0: exact=True absmax=0.1875
+dequant expert 17: exact=True absmax=0.125
+dequant expert 255: exact=True absmax=0.1875
+MoE layer 1 vs fp32 reference: rel_err=0.0035 (bf16 compute, expect < 0.02)
+truncated forward (2 layers): finite=True 0.71s
+{"device": "AMD Instinct MI350X VF", "gcn_arch": "gfx950:sramecc+:xnack-", "gpus": 1, "memory_gib_each": 287.7, "torch": "2.15.0+rocm10.2.0", "hip": "7.17.26434"}
+SELFTEST PASS

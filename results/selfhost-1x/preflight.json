@@ -1,0 +1,14 @@
+{
+  "torch": "2.15.0+rocm10.2.0",
+  "hip": "7.17.26434",
+  "devices": [
+    {
+      "name": "AMD Instinct MI350X VF",
+      "arch": "gfx950:sramecc+:xnack-",
+      "bytes": 308902100992
+    }
+  ],
+  "bf16_tflops": 1137.6,
+  "mm_out_dtype": true,
+  "transformers": "5.26.0.dev0"
+}
