@@ -1,0 +1,779 @@
+diff --git a/ADRs/0002-ndjson-file-storage-no-database.md b/ADRs/0002-ndjson-file-storage-no-database.md
+index a3acbb1..6b5a1ec 100644
+--- a/ADRs/0002-ndjson-file-storage-no-database.md
++++ b/ADRs/0002-ndjson-file-storage-no-database.md
+@@ -17,8 +17,10 @@ Events are stored as newline-delimited JSON (NDJSON) in append-only files. Each
+   <session-id>/
+     meta.json        # session metadata (counters, timestamps, agent name)
+     events.ndjson    # one TraceEvent per line, append-only
+-  .active-session    # plain-text file containing the current session ID
+-  .pending-calls.json  # in-flight tool call state for cross-process latency tracking
++  .active-session              # canonical pointer to the current session ID
++  .active-session.<session-id> # per-session marker (hooks, concurrent agents)
++  .active-session.<agent-name> # per-agent marker (SDK integrations)
++  .pending-calls.<session-id>.json  # in-flight tool calls, keyed by event_id
+ ```
+ 
+ The default trace directory is `.agent-traces/` relative to the working directory, making traces project-local.
+diff --git a/ADRs/0004-hook-integration-via-separate-processes.md b/ADRs/0004-hook-integration-via-separate-processes.md
+index d16debb..a49f96b 100644
+--- a/ADRs/0004-hook-integration-via-separate-processes.md
++++ b/ADRs/0004-hook-integration-via-separate-processes.md
+@@ -10,10 +10,10 @@ Claude Code exposes a hooks system where external commands are invoked at lifecy
+ 
+ ## Decision
+ 
+-Each hook event spawns a new `agent-strace hook <event>` process. Session state is shared via two files in `.agent-traces/`:
++Each hook event spawns a new `agent-strace hook <event>` process. Session state is shared via per-session files in `.agent-traces/`:
+ 
+-- `.active-session` — plain text file containing the current session ID. Written by `session-start`, read by all other hooks.
+-- `.pending-calls.json` — JSON dict mapping `tool_name → {event_id, timestamp}`. Written by `pre-tool`, read and cleared by `post-tool` and `post-tool-failure`.
++- `.active-session[.<session-id>]` — plain text file containing the current session ID. Written by `session-start`, read by all other hooks. The scoped variant isolates concurrent agents sharing one trace directory; the unscoped `.active-session` remains as a compatibility pointer for editor integrations.
++- `.pending-calls[.<session-id>].json` — JSON dict mapping `event_id → {tool_name, tool_use_id, timestamp}`. Written by `pre-tool`, read and cleared by `post-tool` and `post-tool-failure`.
+ 
+ Hook errors are caught and logged to stderr, then the process exits with code 0. Claude Code may block or abort the agent loop on non-zero hook exit codes, so a tracing tool must never interfere with the agent it observes.
+ 
+@@ -22,7 +22,7 @@ Redaction is controlled by the `AGENT_TRACE_REDACT=1` environment variable, bake
+ ## Consequences
+ 
+ - **~50ms overhead per hook** from process startup. This is acceptable for a debugging tool but would be unacceptable in production.
+-- **Sequential hook firing** — Claude Code fires hooks one at a time, so concurrent writes to `.pending-calls.json` are not expected. No file locking is needed.
+-- **`tool_name` as pending call key** — if two calls to the same tool are in flight simultaneously, only the last one is tracked. Claude Code's sequential execution makes this safe in practice, but it is a known limitation.
++- **Per-session state files** — the `session_id` in every hook payload scopes `.active-session` and `.pending-calls.json`, so concurrent agents sharing `AGENT_TRACE_DIR` do not overwrite each other's state.
++- **`event_id` as pending call key** — two in-flight calls to the same tool no longer overwrite each other. Results match by `tool_use_id` when the payload carries one, otherwise the oldest pending call for that tool name is used.
+ - **Claude Code session ID reuse** — when Claude Code provides a `session_id` in the `SessionStart` payload, agent-strace uses the first 16 characters as its own session ID, enabling direct correlation between Claude Code's internal tracking and agent-strace trace files.
+ - **Tool output truncated at 1000 characters** — Claude Code tool outputs can be arbitrarily large. 1000 characters captures enough context for debugging without bloating the trace.
+diff --git a/README.md b/README.md
+index 685d2bd..aed9d27 100644
+--- a/README.md
++++ b/README.md
+@@ -165,7 +165,7 @@ Supported: OpenAI Agents SDK, LangChain, LiteLLM, Anthropic SDK, OpenAI SDK, AWS
+ 
+ ## How it works
+ 
+-**Claude Code hooks** — Claude Code fires hook events at every stage of its agentic loop. agent-strace registers as a handler, reads JSON from stdin, and writes trace events. Each hook runs as a separate process; session state in `.agent-traces/.active-session` correlates PreToolUse and PostToolUse for latency measurement.
++**Claude Code hooks** — Claude Code fires hook events at every stage of its agentic loop. agent-strace registers as a handler, reads JSON from stdin, and writes trace events. Each hook runs as a separate process; per-session state files in `.agent-traces/` (`.active-session.<session-id>` and `.pending-calls.<session-id>.json`) correlate PreToolUse and PostToolUse for latency measurement without cross-agent collisions.
+ 
+ **MCP stdio proxy** — sits between the agent and the MCP server, reads JSON-RPC messages (Content-Length framed or newline-delimited), classifies each one, and writes a trace event. Messages are forwarded unchanged. The agent and server do not know the proxy exists.
+ 
+diff --git a/docs/integrations.md b/docs/integrations.md
+index 7e964fb..dffc7d7 100644
+--- a/docs/integrations.md
++++ b/docs/integrations.md
+@@ -45,6 +45,8 @@ pip install agent-strace[all-integrations]
+ 
+ Each integration is an optional extra — the core package stays dependency-free. See [ADR-0003](../ADRs/0003-zero-runtime-dependencies.md).
+ 
++Sessions are scoped per agent name: each integration writes its own `.active-session.<agent-name>` marker, so concurrent agents sharing one `AGENT_TRACE_DIR` don't overwrite each other's active session.
++
+ ---
+ 
+ ## OpenAI Agents SDK
+diff --git a/src/agent_trace/__init__.py b/src/agent_trace/__init__.py
+index e228b03..a89e395 100644
+--- a/src/agent_trace/__init__.py
++++ b/src/agent_trace/__init__.py
+@@ -1,3 +1,3 @@
+ """agent-trace: strace for AI agents."""
+ 
+-__version__ = "0.52.0"
++__version__ = "0.52.1"
+diff --git a/src/agent_trace/decorator.py b/src/agent_trace/decorator.py
+index 58a900d..dfea42c 100644
+--- a/src/agent_trace/decorator.py
++++ b/src/agent_trace/decorator.py
+@@ -19,6 +19,7 @@ from __future__ import annotations
+ 
+ import functools
+ import inspect
++import threading
+ import time
+ from typing import Any, Callable
+ 
+@@ -26,10 +27,21 @@ from .models import EventType, SessionMeta, TraceEvent
+ from .redact import redact_data
+ from .store import TraceStore
+ 
+-# module-level active session
+-_active_store: TraceStore | None = None
+-_active_session: SessionMeta | None = None
+-_active_redact: bool = False
++# Thread-local session state so concurrent agents in the same process
++# don't overwrite each other's active session.
++_local = threading.local()
++
++
++def _get_active_store() -> TraceStore | None:
++    return getattr(_local, "store", None)
++
++
++def _get_active_session() -> SessionMeta | None:
++    return getattr(_local, "session", None)
++
++
++def _get_active_redact() -> bool:
++    return getattr(_local, "redact", False)
+ 
+ 
+ def start_session(
+@@ -38,65 +50,66 @@ def start_session(
+     redact: bool = False,
+ ) -> str:
+     """Start a new trace session. Returns the session ID."""
+-    global _active_store, _active_session, _active_redact
+-
+-    _active_store = TraceStore(trace_dir)
+-    _active_session = SessionMeta(agent_name=name)
+-    _active_redact = redact
+-    _active_store.create_session(_active_session)
++    _local.store = TraceStore(trace_dir)
++    _local.session = SessionMeta(agent_name=name)
++    _local.redact = redact
++    _local.store.create_session(_local.session)
+ 
+     event = TraceEvent(
+         event_type=EventType.SESSION_START,
+-        session_id=_active_session.session_id,
++        session_id=_local.session.session_id,
+         data={"agent_name": name},
+     )
+-    _active_store.append_event(_active_session.session_id, event)
++    _local.store.append_event(_local.session.session_id, event)
+ 
+-    return _active_session.session_id
++    return _local.session.session_id
+ 
+ 
+ def end_session() -> SessionMeta | None:
+     """End the active trace session. Returns session metadata."""
+-    global _active_store, _active_session
++    store = _get_active_store()
++    session = _get_active_session()
+ 
+-    if not _active_store or not _active_session:
++    if not store or not session:
+         return None
+ 
+-    _active_session.ended_at = time.time()
+-    _active_session.total_duration_ms = (
+-        _active_session.ended_at - _active_session.started_at
++    session.ended_at = time.time()
++    session.total_duration_ms = (
++        session.ended_at - session.started_at
+     ) * 1000
+ 
+     event = TraceEvent(
+         event_type=EventType.SESSION_END,
+-        session_id=_active_session.session_id,
++        session_id=session.session_id,
+         data={
+-            "duration_ms": _active_session.total_duration_ms,
+-            "tool_calls": _active_session.tool_calls,
+-            "errors": _active_session.errors,
++            "duration_ms": session.total_duration_ms,
++            "tool_calls": session.tool_calls,
++            "errors": session.errors,
+         },
+     )
+-    _active_store.append_event(_active_session.session_id, event)
+-    _active_store.update_meta(_active_session)
++    store.append_event(session.session_id, event)
++    store.update_meta(session)
+ 
+-    meta = _active_session
+-    _active_store = None
+-    _active_session = None
+-    _active_redact = False
++    meta = session
++    _local.store = None
++    _local.session = None
++    _local.redact = False
+     return meta
+ 
+ 
+ def _emit_event(event: TraceEvent) -> None:
+-    if _active_store and _active_session:
+-        event.session_id = _active_session.session_id
+-        if _active_redact:
++    store = _get_active_store()
++    session = _get_active_session()
++    if store and session:
++        event.session_id = session.session_id
++        if _get_active_redact():
+             event.data = redact_data(event.data)
+-        _active_store.append_event(_active_session.session_id, event)
++        store.append_event(session.session_id, event)
+ 
+         if event.event_type == EventType.TOOL_CALL:
+-            _active_session.tool_calls += 1
++            session.tool_calls += 1
+         elif event.event_type == EventType.ERROR:
+-            _active_session.errors += 1
++            session.errors += 1
+ 
+ 
+ def trace_tool(_func: Callable | None = None, *, name: str = ""):
+@@ -198,8 +211,9 @@ def trace_llm_call(_func: Callable | None = None, *, name: str = ""):
+             )
+             _emit_event(req_event)
+ 
+-            if _active_session:
+-                _active_session.llm_requests += 1
++            session = _get_active_session()
++            if session:
++                session.llm_requests += 1
+ 
+             start = time.time()
+             try:
+diff --git a/src/agent_trace/hooks.py b/src/agent_trace/hooks.py
+index dac1d0c..42856cc 100644
+--- a/src/agent_trace/hooks.py
++++ b/src/agent_trace/hooks.py
+@@ -52,8 +52,15 @@ from .store import TraceStore
+ 
+ # Pending tool calls are tracked in a file so separate hook processes
+ # can link PostToolUse back to PreToolUse for latency measurement.
++# The file is keyed by event_id (not tool name) so concurrent calls to
++# the same tool don't overwrite each other.
+ _PENDING_FILE = ".pending-calls.json"
+ 
++# Each Claude Code session gets its own state files, derived from the
++# session ID passed in every hook payload. This prevents concurrent agents
++# sharing the same AGENT_TRACE_DIR from corrupting each other.
++_CLAUDE_SESSION_ID_ENV = "AGENT_TRACE_CLAUDE_SESSION_ID"
++
+ 
+ def _get_store_dir() -> str:
+     return os.environ.get("AGENT_TRACE_DIR", ".agent-traces")
+@@ -78,12 +85,51 @@ def _write_event(store: TraceStore, session_id: str, event: TraceEvent) -> None:
+         store.append_event(session_id, event)
+ 
+ 
++def _state_suffix() -> str:
++    """Return a filename suffix scoped to the current Claude Code session.
++
++    Claude Code passes ``session_id`` in every hook payload, and each hook
++    runs in its own process. ``_apply_session_scope`` restores it into the
++    environment so state files for concurrent agents sharing
++    ``AGENT_TRACE_DIR`` stay isolated.
++    """
++    sid = os.environ.get(_CLAUDE_SESSION_ID_ENV, "")
++    return f".{sid}" if sid else ""
++
++
++def _apply_session_scope(input_data: dict) -> None:
++    """Scope state files to the Claude Code session in this hook payload."""
++    raw = input_data.get("session_id", "")
++    if raw:
++        os.environ[_CLAUDE_SESSION_ID_ENV] = str(raw)
++
++
++def _resolve_session_id(input_data: dict) -> str | None:
++    """Return the agent-trace session ID for this hook invocation.
++
++    Claude Code passes ``session_id`` in every hook payload, so derive our
++    session ID from it the same way ``handle_session_start`` does (first 16
++    chars). Fall back to the active-session marker for payloads without one.
++    """
++    raw = input_data.get("session_id", "")
++    if raw:
++        return str(raw)[:16]
++    return _read_active_session()
++
++
+ def _active_session_path() -> Path:
++    return Path(_get_store_dir()) / f".active-session{_state_suffix()}"
++
++
++def _canonical_active_session_path() -> Path:
++    """Return the unscoped marker consumed by editor integrations."""
+     return Path(_get_store_dir()) / ".active-session"
+ 
+ 
+ def _pending_calls_path() -> Path:
+-    return Path(_get_store_dir()) / _PENDING_FILE
++    suffix = _state_suffix()
++    name = _PENDING_FILE.replace(".json", f"{suffix}.json")
++    return Path(_get_store_dir()) / name
+ 
+ 
+ def _read_active_session() -> str | None:
+@@ -98,12 +144,28 @@ def _write_active_session(session_id: str) -> None:
+     path.parent.mkdir(parents=True, exist_ok=True)
+     path.write_text(session_id)
+ 
++    # Keep the canonical marker for the VS Code extension and other
++    # consumers of the ADR-0002 layout. Session resolution uses the
++    # scoped file above, so this pointer cannot cross-link agents.
++    canonical = _canonical_active_session_path()
++    if path != canonical:
++        canonical.write_text(session_id)
++
+ 
+ def _clear_active_session() -> None:
+     path = _active_session_path()
++    session_id = ""
+     if path.exists():
++        session_id = path.read_text().strip()
+         path.unlink()
+ 
++    canonical = _canonical_active_session_path()
++    if path != canonical and canonical.exists():
++        # Only remove the canonical pointer if it still points at the
++        # session that just ended; another agent may have claimed it.
++        if not session_id or canonical.read_text().strip() == session_id:
++            canonical.unlink()
++
+ 
+ def _read_pending_calls() -> dict:
+     path = _pending_calls_path()
+@@ -121,6 +183,36 @@ def _write_pending_calls(calls: dict) -> None:
+     path.write_text(json.dumps(calls))
+ 
+ 
++def _match_pending_call(pending: dict, tool_name: str, tool_use_id: str = "") -> str | None:
++    """Return the event_id of the pending call a tool result answers.
++
++    With a ``tool_use_id``, only the entry carrying that ID matches. Without
++    one, the oldest entry for the same tool name matches (FIFO), which is the
++    best correlation available when the payload has no call ID.
++    """
++    if tool_use_id:
++        for event_id, info in pending.items():
++            if isinstance(info, dict) and info.get("tool_use_id") == tool_use_id:
++                return event_id
++
++    match_id = None
++    match_ts = float("inf")
++    for event_id, info in pending.items():
++        if not isinstance(info, dict) or info.get("tool_name") != tool_name:
++            continue
++        # If this result carries a call ID, don't steal a call already
++        # claimed by a different in-flight call ID.
++        if tool_use_id and info.get("tool_use_id"):
++            continue
++        timestamp = info.get("timestamp")
++        if not isinstance(timestamp, (int, float)):
++            continue
++        if timestamp < match_ts:
++            match_id = event_id
++            match_ts = timestamp
++    return match_id
++
++
+ def _read_stdin() -> dict:
+     """Read JSON from stdin (provided by Claude Code)."""
+     try:
+@@ -153,6 +245,9 @@ def handle_session_start(input_data: dict) -> None:
+         meta.session_id = session_id[:16]
+ 
+     store.create_session(meta)
++
++    # Scope subsequent state-file access to this Claude Code session.
++    _apply_session_scope(input_data)
+     _write_active_session(meta.session_id)
+     _write_pending_calls({})
+ 
+@@ -177,7 +272,8 @@ def handle_session_start(input_data: dict) -> None:
+ def handle_session_end(input_data: dict) -> None:
+     """Handle SessionEnd hook event."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    _apply_session_scope(input_data)
++    session_id = _resolve_session_id(input_data)
+     if not session_id:
+         return
+ 
+@@ -202,7 +298,8 @@ def handle_session_end(input_data: dict) -> None:
+ def handle_pre_tool(input_data: dict) -> None:
+     """Handle PreToolUse hook event. Logs tool_call and tracks pending calls."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    _apply_session_scope(input_data)
++    session_id = _resolve_session_id(input_data)
+     if not session_id:
+         return
+ 
+@@ -230,10 +327,13 @@ def handle_pre_tool(input_data: dict) -> None:
+         meta.tool_calls += 1
+         store.update_meta(meta)
+ 
+-    # Track pending call for latency measurement
++    # Track pending call for latency measurement. Keyed by event_id (not
++    # tool name) so concurrent calls to the same tool don't overwrite
++    # each other.
+     pending = _read_pending_calls()
+-    pending[tool_name] = {
+-        "event_id": event.event_id,
++    pending[event.event_id] = {
++        "tool_name": tool_name,
++        "tool_use_id": input_data.get("tool_use_id", ""),
+         "timestamp": event.timestamp,
+     }
+     _write_pending_calls(pending)
+@@ -242,7 +342,8 @@ def handle_pre_tool(input_data: dict) -> None:
+ def handle_user_prompt(input_data: dict) -> None:
+     """Handle UserPromptSubmit hook event. Logs the user's prompt."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    _apply_session_scope(input_data)
++    session_id = _resolve_session_id(input_data)
+     if not session_id:
+         return
+ 
+@@ -266,7 +367,8 @@ def handle_user_prompt(input_data: dict) -> None:
+ def handle_stop(input_data: dict) -> None:
+     """Handle Stop hook event. Logs the assistant's final response."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    _apply_session_scope(input_data)
++    session_id = _resolve_session_id(input_data)
+     if not session_id:
+         return
+ 
+@@ -297,7 +399,8 @@ def handle_stop(input_data: dict) -> None:
+ def handle_post_tool(input_data: dict, failed: bool = False) -> None:
+     """Handle PostToolUse / PostToolUseFailure hook event."""
+     store = _get_store()
+-    session_id = _read_active_session()
++    _apply_session_scope(input_data)
++    session_id = _resolve_session_id(input_data)
+     if not session_id:
+         return
+ 
+@@ -332,11 +435,16 @@ def handle_post_tool(input_data: dict, failed: bool = False) -> None:
+         data=event_data,
+     )
+ 
+-    # Link to pending call for latency
++    # Link to the pending call this result answers, then remove it.
++    # Pending entries are keyed by event_id so concurrent same-tool calls
++    # don't collide.
+     pending = _read_pending_calls()
+-    call_info = pending.pop(tool_name, None)
+-    if call_info:
+-        event.parent_id = call_info["event_id"]
++    match_id = _match_pending_call(
++        pending, tool_name, tool_use_id=input_data.get("tool_use_id", "")
++    )
++    if match_id is not None:
++        call_info = pending.pop(match_id)
++        event.parent_id = match_id
+         event.duration_ms = (event.timestamp - call_info["timestamp"]) * 1000
+         _write_pending_calls(pending)
+ 
+diff --git a/src/agent_trace/integrations/_base.py b/src/agent_trace/integrations/_base.py
+index c73f5d7..d436df7 100644
+--- a/src/agent_trace/integrations/_base.py
++++ b/src/agent_trace/integrations/_base.py
+@@ -15,14 +15,20 @@ def _get_store() -> TraceStore:
+ 
+ 
+ def _get_or_create_session(store: TraceStore, name: str) -> str:
+-    """Return the active session ID, creating one if needed."""
+-    active_path = store.base_dir / ".active-session"
++    """Return the active session ID for this agent, creating one if needed.
++
++    The state file is scoped by agent name so concurrent agents sharing the
++    same ``AGENT_TRACE_DIR`` don't overwrite each other's active session.
++    """
++    safe_name = name.replace("/", "_").replace(" ", "_") or "default"
++    active_path = store.base_dir / f".active-session.{safe_name}"
+     if active_path.exists():
+         sid = active_path.read_text().strip()
+         if sid and store.session_exists(sid):
+             return sid
+     meta = SessionMeta(agent_name=name)
+     store.create_session(meta)
++    active_path.parent.mkdir(parents=True, exist_ok=True)
+     active_path.write_text(meta.session_id)
+     return meta.session_id
+ 
+diff --git a/tests/test_auto_instrument.py b/tests/test_auto_instrument.py
+index d5a6487..2f71ad1 100644
+--- a/tests/test_auto_instrument.py
++++ b/tests/test_auto_instrument.py
+@@ -16,7 +16,7 @@ from agent_trace.integrations import (
+     detect_and_instrument,
+     auto_instrument_from_env,
+ )
+-from agent_trace.integrations._base import _get_store, emit
++from agent_trace.integrations._base import _get_store, _get_or_create_session, emit
+ from agent_trace.models import EventType, SessionMeta, TraceEvent
+ from agent_trace.store import TraceStore
+ 
+@@ -137,6 +137,45 @@ class TestBaseEmit(unittest.TestCase):
+         self.assertEqual(sent[0][1], "http://localhost:9999")
+ 
+ 
++# ---------------------------------------------------------------------------
++# _base session isolation
++# ---------------------------------------------------------------------------
++
++class TestBaseSessionIsolation(unittest.TestCase):
++    """Concurrent agents sharing AGENT_TRACE_DIR must not share sessions."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        self.store = TraceStore(self.tmpdir)
++
++    def test_different_agents_get_different_sessions(self):
++        sid1 = _get_or_create_session(self.store, "agent-1")
++        sid2 = _get_or_create_session(self.store, "agent-2")
++
++        self.assertNotEqual(sid1, sid2)
++        self.assertTrue((Path(self.tmpdir) / ".active-session.agent-1").exists())
++        self.assertTrue((Path(self.tmpdir) / ".active-session.agent-2").exists())
++        self.assertEqual(
++            (Path(self.tmpdir) / ".active-session.agent-1").read_text(), sid1
++        )
++        self.assertEqual(
++            (Path(self.tmpdir) / ".active-session.agent-2").read_text(), sid2
++        )
++
++    def test_same_agent_reuses_session(self):
++        sid1 = _get_or_create_session(self.store, "agent-1")
++        sid2 = _get_or_create_session(self.store, "agent-1")
++        self.assertEqual(sid1, sid2)
++
++    def test_agent_name_is_sanitized_for_filename(self):
++        _get_or_create_session(self.store, "team/agent 1")
++        self.assertTrue((Path(self.tmpdir) / ".active-session.team_agent_1").exists())
++
++    def test_default_name_when_empty(self):
++        _get_or_create_session(self.store, "")
++        self.assertTrue((Path(self.tmpdir) / ".active-session.default").exists())
++
++
+ # ---------------------------------------------------------------------------
+ # LiteLLM integration (mock-based — no real litellm needed)
+ # ---------------------------------------------------------------------------
+diff --git a/tests/test_decorator.py b/tests/test_decorator.py
+index 9bb11f4..6668241 100644
+--- a/tests/test_decorator.py
++++ b/tests/test_decorator.py
+@@ -149,5 +149,63 @@ class TestDecorator(unittest.TestCase):
+         self.assertEqual(result, "ok")
+ 
+ 
++class TestDecoratorThreadSafety(unittest.TestCase):
++    """Verify concurrent agents in the same process use isolated sessions."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++
++    def test_concurrent_sessions_are_isolated(self):
++        """Two threads each running start_session/end_session must not share state."""
++        import threading
++
++        results = {}
++        errors = []
++
++        def run_agent(agent_name):
++            try:
++                sid = start_session(name=agent_name, trace_dir=self.tmpdir)
++
++                @trace_tool
++                def work() -> str:
++                    return agent_name
++
++                work()
++                work()
++                meta = end_session()
++                results[agent_name] = (sid, meta.tool_calls)
++            except Exception as e:
++                errors.append(e)
++
++        t1 = threading.Thread(target=run_agent, args=("agent-alpha",))
++        t2 = threading.Thread(target=run_agent, args=("agent-beta",))
++        t1.start()
++        t2.start()
++        t1.join()
++        t2.join()
++
++        self.assertEqual(errors, [])
++        self.assertIn("agent-alpha", results)
++        self.assertIn("agent-beta", results)
++
++        sid_alpha, calls_alpha = results["agent-alpha"]
++        sid_beta, calls_beta = results["agent-beta"]
++
++        # Sessions must be distinct
++        self.assertNotEqual(sid_alpha, sid_beta)
++        # Each agent must see exactly its own 2 tool calls
++        self.assertEqual(calls_alpha, 2)
++        self.assertEqual(calls_beta, 2)
++
++        # Verify events on disk are also isolated
++        store = TraceStore(self.tmpdir)
++        events_alpha = store.load_events(sid_alpha)
++        events_beta = store.load_events(sid_beta)
++        calls_in_alpha = [e for e in events_alpha if e.event_type == EventType.TOOL_CALL]
++        calls_in_beta = [e for e in events_beta if e.event_type == EventType.TOOL_CALL]
++        self.assertEqual(len(calls_in_alpha), 2)
++        self.assertEqual(len(calls_in_beta), 2)
++
++
+ if __name__ == "__main__":
+     unittest.main()
+diff --git a/tests/test_hooks.py b/tests/test_hooks.py
+index 0d6a87c..985fde9 100644
+--- a/tests/test_hooks.py
++++ b/tests/test_hooks.py
+@@ -363,14 +363,16 @@ class TestPendingCalls(unittest.TestCase):
+     def setUp(self):
+         self.tmpdir = tempfile.mkdtemp()
+         os.environ["AGENT_TRACE_DIR"] = self.tmpdir
++        os.environ.pop("AGENT_TRACE_CLAUDE_SESSION_ID", None)
+ 
+     def tearDown(self):
+         os.environ.pop("AGENT_TRACE_DIR", None)
++        os.environ.pop("AGENT_TRACE_CLAUDE_SESSION_ID", None)
+ 
+     def test_read_write_pending_calls(self):
+-        _write_pending_calls({"Bash": {"event_id": "abc", "timestamp": 1.0}})
++        _write_pending_calls({"abc123": {"tool_name": "Bash", "timestamp": 1.0}})
+         calls = _read_pending_calls()
+-        self.assertEqual(calls["Bash"]["event_id"], "abc")
++        self.assertEqual(calls["abc123"]["tool_name"], "Bash")
+ 
+     def test_read_empty_pending_calls(self):
+         calls = _read_pending_calls()
+@@ -383,5 +385,137 @@ class TestPendingCalls(unittest.TestCase):
+         self.assertIsNone(_read_active_session())
+ 
+ 
++class TestConcurrentToolCalls(unittest.TestCase):
++    """Verify that two concurrent calls to the same tool don't collide."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        os.environ["AGENT_TRACE_DIR"] = self.tmpdir
++        os.environ.pop("AGENT_TRACE_CLAUDE_SESSION_ID", None)
++        handle_session_start({"session_id": "concurrent1234567", "source": "startup"})
++        self.session_id = _read_active_session()
++
++    def tearDown(self):
++        os.environ.pop("AGENT_TRACE_DIR", None)
++        os.environ.pop("AGENT_TRACE_CLAUDE_SESSION_ID", None)
++
++    def test_two_concurrent_same_tool_calls_linked_correctly(self):
++        """Two Bash calls in flight simultaneously must each link to their own result."""
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "echo first"}})
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "echo second"}})
++
++        store = TraceStore(self.tmpdir)
++        events = store.load_events(self.session_id)
++        calls = [e for e in events if e.event_type == EventType.TOOL_CALL]
++        self.assertEqual(len(calls), 2)
++
++        # Resolve first call, then second call
++        handle_post_tool({"tool_name": "Bash", "tool_output": "first"}, failed=False)
++        handle_post_tool({"tool_name": "Bash", "tool_output": "second"}, failed=False)
++
++        events = store.load_events(self.session_id)
++        results = [e for e in events if e.event_type == EventType.TOOL_RESULT]
++        self.assertEqual(len(results), 2)
++
++        # Both results must link to distinct call event_ids
++        call_ids = {c.event_id for c in calls}
++        for result in results:
++            self.assertIn(result.parent_id, call_ids, "result must link to a call event_id")
++        linked_ids = {r.parent_id for r in results}
++        self.assertEqual(len(linked_ids), 2, "each result must link to a distinct call")
++
++    def test_pending_calls_keyed_by_event_id(self):
++        """Pending calls file must use event_id as key, not tool name."""
++        handle_pre_tool({"tool_name": "Read", "tool_input": {"file_path": "/a"}})
++        handle_pre_tool({"tool_name": "Read", "tool_input": {"file_path": "/b"}})
++
++        pending = _read_pending_calls()
++        self.assertEqual(len(pending), 2)
++        for key, val in pending.items():
++            self.assertNotEqual(key, "Read")
++            self.assertEqual(val["tool_name"], "Read")
++
++    def test_tool_use_id_matches_exact_call(self):
++        """When the payload carries tool_use_id, results link to that exact call."""
++        handle_pre_tool({
++            "tool_name": "Bash",
++            "tool_input": {"command": "echo first"},
++            "tool_use_id": "toolu_first",
++        })
++        handle_pre_tool({
++            "tool_name": "Bash",
++            "tool_input": {"command": "echo second"},
++            "tool_use_id": "toolu_second",
++        })
++
++        store = TraceStore(self.tmpdir)
++        calls = [e for e in store.load_events(self.session_id)
++                 if e.event_type == EventType.TOOL_CALL]
++        first_call, second_call = calls[0], calls[1]
++
++        # Resolve the second call first (out-of-order completion).
++        handle_post_tool({
++            "tool_name": "Bash",
++            "tool_output": "second",
++            "tool_use_id": "toolu_second",
++        }, failed=False)
++        handle_post_tool({
++            "tool_name": "Bash",
++            "tool_output": "first",
++            "tool_use_id": "toolu_first",
++        }, failed=False)
++
++        results = [e for e in store.load_events(self.session_id)
++                   if e.event_type == EventType.TOOL_RESULT]
++        by_output = {r.data["result"]: r for r in results}
++        self.assertEqual(by_output["second"].parent_id, second_call.event_id)
++        self.assertEqual(by_output["first"].parent_id, first_call.event_id)
++
++
++class TestConcurrentAgentIsolation(unittest.TestCase):
++    """Verify that two agents sharing AGENT_TRACE_DIR don't corrupt each other."""
++
++    def setUp(self):
++        self.tmpdir = tempfile.mkdtemp()
++        os.environ["AGENT_TRACE_DIR"] = self.tmpdir
++
++    def tearDown(self):
++        os.environ.pop("AGENT_TRACE_DIR", None)
++        os.environ.pop("AGENT_TRACE_CLAUDE_SESSION_ID", None)
++
++    def test_separate_claude_sessions_use_separate_state_files(self):
++        """Two Claude Code sessions must write to different .active-session files."""
++        # Agent 1
++        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent1session00001"
++        handle_session_start({"session_id": "agent1session00001", "source": "startup"})
++        sid1 = _read_active_session()
++
++        # Agent 2
++        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent2session00002"
++        handle_session_start({"session_id": "agent2session00002", "source": "startup"})
++        sid2 = _read_active_session()
++
++        self.assertNotEqual(sid1, sid2)
++
++        # Switch back to agent 1 — its session must still be intact
++        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent1session00001"
++        self.assertEqual(_read_active_session(), sid1)
++
++    def test_separate_claude_sessions_use_separate_pending_files(self):
++        """Pending calls for one agent must not appear in another's state."""
++        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent1session00001"
++        handle_session_start({"session_id": "agent1session00001", "source": "startup"})
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "one"}})
++
++        os.environ["AGENT_TRACE_CLAUDE_SESSION_ID"] = "agent2session00002"
++        handle_session_start({"session_id": "agent2session00002", "source": "startup"})
++        self.assertEqual(_read_pending_calls(), {})
++
++        handle_pre_tool({"tool_name": "Bash", "tool_input": {"command": "two"}})
++        pending = _read_pending_calls()
++        self.assertEqual(len(pending), 1)
++        self.assertEqual(next(iter(pending.values()))["tool_name"], "Bash")
++
++
+ if __name__ == "__main__":
+     unittest.main()

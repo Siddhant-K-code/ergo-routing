@@ -1,0 +1,48 @@
+# Claude Code -> LiteLLM -> Amazon Bedrock (global.amazon.ergo-1.0), following
+# https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-coding-tools.html
+# `ergo` is reasoning effort medium; ergo-low, ergo-medium and ergo-high pin the effort explicitly.
+# Needs AWS_BEARER_TOKEN_BEDROCK (a Bedrock API key) and LITELLM_MASTER_KEY in the environment.
+model_list:
+  - model_name: ergo
+    litellm_params:
+      model: openai/global.amazon.ergo-1.0
+      api_base: https://bedrock-runtime.ap-south-1.amazonaws.com/openai/v1
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      extra_body:
+        reasoning:
+          effort: medium
+      timeout: 1800
+  - model_name: ergo-low
+    litellm_params:
+      model: openai/global.amazon.ergo-1.0
+      api_base: https://bedrock-runtime.ap-south-1.amazonaws.com/openai/v1
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      extra_body:
+        reasoning:
+          effort: low
+      timeout: 1800
+  - model_name: ergo-medium
+    litellm_params:
+      model: openai/global.amazon.ergo-1.0
+      api_base: https://bedrock-runtime.ap-south-1.amazonaws.com/openai/v1
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      extra_body:
+        reasoning:
+          effort: medium
+      timeout: 1800
+  - model_name: ergo-high
+    litellm_params:
+      model: openai/global.amazon.ergo-1.0
+      api_base: https://bedrock-runtime.ap-south-1.amazonaws.com/openai/v1
+      api_key: os.environ/AWS_BEARER_TOKEN_BEDROCK
+      extra_body:
+        reasoning:
+          effort: high
+      timeout: 1800
+litellm_settings:
+  drop_params: true
+  request_timeout: 1800
+router_settings:
+  disable_cooldowns: true
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY

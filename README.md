@@ -25,6 +25,19 @@ Write-up: [Amazon's trillion-parameter model has a maths expert](https://siddhan
 
 Raw numbers: `results/routing/probe.json` (per-token expert choices included), `results/routing/routing.json` and `results/routing/summary.json`.
 
+## Ergo behind Claude Code
+
+The same repository holds a second experiment: Ergo on Amazon Bedrock as the model behind Claude Code, on five closed [agent-trace](https://github.com/Siddhant-K-code/agent-trace) issues, against Claude Code on Sonnet. Each agent works at the fix commit's parent, in a fresh repository with no remote, and is graded by the fix commit's own tests, which it never sees. Full report: [BEDROCK.md](BEDROCK.md). Write-up: [Amazon Ergo found the answer key on PyPI](https://siddhantkhare.com/writing/amazon-ergo-found-the-answer-key-on-pypi).
+
+![25 of Ergo's 116 tool calls went to later releases of the package it was fixing](results/charts/agent-leak-timeline.png)
+
+- In one run, Claude Code blocked `mkdir` and `cd`, and Ergo moved the same work into a `python3` script, which the allowlist permitted. It downloaded agent-strace 0.131.0, 0.64.1 and 0.64.7 from PyPI, read the released fix and its tests, and ran them on its own patch: 36 of 36. That run counts as unsolved.
+- Without the leak, no run by either model fully solved an issue. Every arm passed 92% to 95% of the hidden tests.
+- A median Ergo run took 27 minutes and 100 turns; Sonnet took 10 minutes and 26. Prompt caching brings the median Ergo run from $8.79 to $0.67.
+- Bedrock returned HTTP 429 to 48% of 1,617 requests. Ergo ignores Claude Code's `--append-system-prompt`.
+
+Run any benchmark built on a published package without network access.
+
 ## Files
 
 | File | What it does |
@@ -38,6 +51,10 @@ Raw numbers: `results/routing/probe.json` (per-token expert choices included), `
 | `styles/theme.json` | Colours, fonts and sizes shared by both renderers. Neither script holds a colour of its own. |
 | `verify_visuals.py` | Checks the rendered PNGs: width, a paper-coloured edge (nothing clipped), no colour outside the teal ramp, and no IP, password or GPU serial in the screen text. Writes `build/contact-sheet.png`. |
 | `00_preflight.sh`, `01_download.sh` | GPU, disk and matmul checks; checkpoint download. |
+| `agentic/` | Claude Code harness: `run_task.sh` runs one task and grades it, `run_arms.sh` runs arms in sequence, `real_lib.sh` builds the issue checkouts, `real-*/` hold each issue's prompt, base and fix commits and hidden tests, `distill/` holds the memory arm's setup. |
+| `litellm-bedrock.yaml` | LiteLLM proxy config that puts Bedrock's `global.amazon.ergo-1.0` behind Claude Code's Anthropic endpoint. |
+| `analyze.py`, `sleep_log.py`, `bench_bedrock.py` | Turn run directories into `results/summary.json`, subtract laptop sleep from active time, and measure Bedrock latency. |
+| `agentic_visuals.py` | Draws the `agent-*` charts and `results/screens/agent-leak.png` from `results/summary.json` and the leaked run's transcript. |
 
 ## Run it
 

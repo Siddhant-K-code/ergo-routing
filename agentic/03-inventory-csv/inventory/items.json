@@ -1,0 +1,5 @@
+[
+  {"sku": "B-200", "name": "Bolt, M6", "quantity": 400, "unit_price": "0.05"},
+  {"sku": "A-100", "name": "Anchor \"heavy\"", "quantity": 3, "unit_price": "2.50"},
+  {"sku": "C-300", "name": "Clamp, 2in", "quantity": 5, "unit_price": "4.20", "reorder_level": 10}
+]

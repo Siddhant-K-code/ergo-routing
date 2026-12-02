@@ -22,8 +22,9 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = Path(__file__).resolve().parent
 THEME = json.loads((HERE / "styles" / "theme.json").read_text())
 CHARTS = ["routing-specialists", "routing-probe", "routing-abstraction", "routing-depth", "routing-heatmap",
-          "tokenizer-languages", "routing-overlap", "selfhost-decode"]
-SCREENS = ["gpu", "selftest", "preflight", "monitor", "bench", "probe"]
+          "tokenizer-languages", "routing-overlap", "selfhost-decode",
+          "agent-leak-timeline", "agent-hidden-tests", "agent-effort", "agent-cache-cost"]
+SCREENS = ["gpu", "selftest", "preflight", "monitor", "bench", "probe", "agent-leak"]
 MIN_WIDTH = 1600
 EDGE = 6
 SATURATED = 0.35

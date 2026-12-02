@@ -1,0 +1,1 @@
+Add CSV export to the inventory report. Implement `report.to_csv(store, path, *, low_stock_only=False)` and wire a `--csv PATH` option (with `--low-stock`) into `inventory/cli.py` so `python3 -m inventory.cli --csv out.csv` writes the file. Follow the behaviour specified in tests/test_csv.py. `python3 -m pytest -q tests` must pass. Do not edit the tests.

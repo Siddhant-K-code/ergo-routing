@@ -1,0 +1,205 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="648pt" height="252pt" viewBox="0 0 648 252" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 252 
+L 648 252 
+L 648 0 
+L 0 0 
+z
+" style="fill: #f3f0e8"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 150.733864 185.097 
+L 610.055039 185.097 
+L 610.055039 109.62 
+L 150.733864 109.62 
+z
+" style="fill: #f3f0e8"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="xtick_1">
+     <g id="line2d_1">
+      <path d="M 150.733864 185.097 
+L 150.733864 109.62 
+" clip-path="url(#pc11609ddb2)" style="fill: none; stroke: #ded8cc; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_2"/>
+     <g id="text_1">
+      <text style="font-size: 10.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: middle; fill: #4a463f" x="150.733864" y="201.597" transform="rotate(-0 150.733864 201.597)">$0</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_3">
+      <path d="M 241.615875 185.097 
+L 241.615875 109.62 
+" clip-path="url(#pc11609ddb2)" style="fill: none; stroke: #ded8cc; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_4"/>
+     <g id="text_2">
+      <text style="font-size: 10.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: middle; fill: #4a463f" x="241.615875" y="201.597" transform="rotate(-0 241.615875 201.597)">$2</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_5">
+      <path d="M 332.497886 185.097 
+L 332.497886 109.62 
+" clip-path="url(#pc11609ddb2)" style="fill: none; stroke: #ded8cc; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_6"/>
+     <g id="text_3">
+      <text style="font-size: 10.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: middle; fill: #4a463f" x="332.497886" y="201.597" transform="rotate(-0 332.497886 201.597)">$4</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_7">
+      <path d="M 423.379898 185.097 
+L 423.379898 109.62 
+" clip-path="url(#pc11609ddb2)" style="fill: none; stroke: #ded8cc; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_8"/>
+     <g id="text_4">
+      <text style="font-size: 10.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: middle; fill: #4a463f" x="423.379898" y="201.597" transform="rotate(-0 423.379898 201.597)">$6</text>
+     </g>
+    </g>
+    <g id="xtick_5">
+     <g id="line2d_9">
+      <path d="M 514.261909 185.097 
+L 514.261909 109.62 
+" clip-path="url(#pc11609ddb2)" style="fill: none; stroke: #ded8cc; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_10"/>
+     <g id="text_5">
+      <text style="font-size: 10.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: middle; fill: #4a463f" x="514.261909" y="201.597" transform="rotate(-0 514.261909 201.597)">$8</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_11">
+      <path d="M 605.14392 185.097 
+L 605.14392 109.62 
+" clip-path="url(#pc11609ddb2)" style="fill: none; stroke: #ded8cc; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_6">
+      <text style="font-size: 10.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: middle; fill: #4a463f" x="605.14392" y="201.597" transform="rotate(-0 605.14392 201.597)">$10</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_13"/>
+     <g id="text_7">
+      <text style="font-size: 11px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: end; fill: #4a463f" x="142.733864" y="126.669395" transform="rotate(-0 142.733864 126.669395)">Ergo, no cache discount</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_14"/>
+     <g id="text_8">
+      <text style="font-size: 11px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: end; fill: #4a463f" x="142.733864" y="152.8585" transform="rotate(-0 142.733864 152.8585)">Ergo, as billed</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_15"/>
+     <g id="text_9">
+      <text style="font-size: 11px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: end; fill: #4a463f" x="142.733864" y="179.047605" transform="rotate(-0 142.733864 179.047605)">Sonnet, API price</text>
+     </g>
+    </g>
+   </g>
+   <g id="patch_3">
+    <path d="M 150.733864 113.050773 
+L 550.143581 113.050773 
+L 550.143581 129.288018 
+L 150.733864 129.288018 
+z
+" clip-path="url(#pc11609ddb2)" style="fill: #cfc8bb"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 150.733864 139.239878 
+L 180.988313 139.239878 
+L 180.988313 155.477122 
+L 150.733864 155.477122 
+z
+" clip-path="url(#pc11609ddb2)" style="fill: #0f766e"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 150.733864 165.428982 
+L 167.628861 165.428982 
+L 167.628861 181.666227 
+L 150.733864 181.666227 
+z
+" clip-path="url(#pc11609ddb2)" style="fill: #ada598"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 150.733864 185.097 
+L 610.055039 185.097 
+" style="fill: none; stroke: #c9c1b3; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_10">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="553.778862" y="125.044895" transform="rotate(-0 553.778862 125.044895)">$8.79</text>
+   </g>
+   <g id="text_11">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="184.623593" y="151.234" transform="rotate(-0 184.623593 151.234)">$0.67</text>
+   </g>
+   <g id="text_12">
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="171.264142" y="177.423105" transform="rotate(-0 171.264142 177.423105)">$0.37</text>
+   </g>
+  </g>
+  <g id="patch_7">
+   <path d="M 23.04 21.6 
+L 67.68 21.6 
+L 67.68 18.36 
+L 23.04 18.36 
+z
+" style="fill: #0f766e"/>
+  </g>
+  <g id="line2d_16">
+   <path d="M 23.04 8.64 
+L 624.96 8.64 
+" style="fill: none; stroke: #1b1a17; stroke-width: 1.1; stroke-linecap: square"/>
+  </g>
+  <g id="line2d_17">
+   <path d="M 23.04 228.96 
+L 624.96 228.96 
+" style="fill: none; stroke: #c9c1b3; stroke-width: 0.8; stroke-linecap: square"/>
+  </g>
+  <g id="text_13">
+   <text style="font-weight: 700; font-size: 19px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="23.04" y="49.24" transform="rotate(-0 23.04 49.24)">Prompt caching turns a $8.79 Ergo session into $0.67</text>
+  </g>
+  <g id="text_14">
+   <text style="font-size: 11.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #4a463f" x="23.04" y="71.26" transform="rotate(-0 23.04 71.26)">Median cost per real-issue run. Claude Code resends the conversation every turn; Bedrock bills cached input</text>
+  </g>
+  <g id="text_15">
+   <text style="font-size: 11.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #4a463f" x="23.04" y="87.1" transform="rotate(-0 23.04 87.1)">at $0.03 per million tokens instead of $1. Sonnet's figure is Claude Code's API-equivalent estimate.</text>
+  </g>
+  <g id="text_16">
+   <text style="font-weight: 700; font-size: 9.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: start; fill: #1b1a17" x="23.04" y="244.22" transform="rotate(-0 23.04 244.22)">siddhantkhare.com</text>
+  </g>
+  <g id="text_17">
+   <text style="font-size: 9.5px; font-family: 'Source Sans 3', 'DejaVu Sans'; text-anchor: end; fill: #8a847a" x="624.96" y="244.22" transform="rotate(-0 624.96 244.22)">Amazon Ergo on Bedrock behind Claude Code, 2 Dec 2026</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc11609ddb2">
+   <rect x="150.733864" y="109.62" width="459.321175" height="75.477"/>
+  </clipPath>
+ </defs>
+</svg>
