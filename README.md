@@ -83,4 +83,4 @@ Wikipedia text for the domain map and the Marathi and Nepali probes is fetched a
 
 ## License
 
-MIT. Ergo's weights are under their own license on Hugging Face.
+The code in this repository is under the [MIT License](LICENSE). Ergo's weights are not included. They are on Hugging Face at [Amazon-FMR/Ergo](https://huggingface.co/Amazon-FMR/Ergo), under Amazon's own [Ergo Open Weight License](https://huggingface.co/Amazon-FMR/Ergo/blob/main/LICENSE.md).
